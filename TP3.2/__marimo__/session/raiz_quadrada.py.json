@@ -1,0 +1,424 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.25.0",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "8a57ff56d47556c51b62b5499b7b97f1",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "ac9e4428431f809c34005ac476236305",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-mermaid data-diagram='&quot;&#92;ngraph TD&#92;n    system([&#92;&quot;system: havoc n&#92;&quot;]) -- &#92;&quot;0 \u2264 n &#92;u003c B \u2227 r = 0 \u2227 s = 1 \u2227 t = 1&#92;&quot; --&#92;u003e loop&#92;n    loop{&#92;&quot;loop&#92;&quot;} -- &#92;&quot;s \u2264 n&#92;&quot; --&#92;u003e body&#92;n    loop -- &#92;&quot;s &#92;u003e n&#92;&quot; --&#92;u003e stop([&#92;&quot;stop&#92;&quot;])&#92;n    body[&#92;&quot;body: r, t = r+1, t+2 ; s = s+t&#92;&quot;] -- &#92;&quot;\u00acoverflow&#92;&quot; --&#92;u003e loop&#92;n    body -- &#92;&quot;overflow&#92;&quot; --&#92;u003e error([&#92;&quot;error&#92;&quot;])&#92;n&quot;'></marimo-mermaid>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "c21fcfb8b4ff1eaed9e93a33bad4e440",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "fd032170db1efc2b288838e7911a47eb",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "4925df606d5742e4daa1281940045948",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "58cf225c3e0a38c29d6a3b9b5e74b7fa",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "600ee27f0c2b26c4bf715847330dabc9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "30e574e0c3994fd9ad28417a6e9ceb65",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "d594627e4b60b706a648be9bbd512fa2",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "c8358c009ef40b9b808c5e8f293ce531",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "7a57ae1d3022a4e1b0f9792db90c1c2c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "system -> loop : And(And(n >= 0, n < 10), r == 0, s == 1, t == 1)\nloop -> body : s <= n\nloop -> stop : n < s\nbody -> loop : Not(s > 15)\nbody -> error : s > 15\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "emfo",
+      "code_hash": "50c1a3ea1bf56b3cbe05003899ecc4d6",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "int W=4 B=9: tautologia = True, seguro at\u00e9 6 voltas\nint W=4 B=10: tautologia = False, INSEGURO na volta 3 com n = 9\nbv  W=4 B=9: tautologia = True, seguro at\u00e9 6 voltas\nbv  W=4 B=10: tautologia = False, INSEGURO na volta 3 com n = 9\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "5c321cf04bc31e362d5bf31feb53b925",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "nWHF",
+      "code_hash": "8a06b8c1e2ba209067a880144595c1e0",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "bb39134a0dfe0cefe20cb725e6a609cd",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "int W=4 B=9 seg      pre: sat 0.09s modelo ok  |  pos: sat 0.13s modelo ok\nint W=4 B=9 seg+pos  pre: unknown 10.01s  |  pos: unknown 10.01s\nbv  W=4 B=9 seg      pre: sat 1.88s modelo ok  |  pos: sat 0.94s modelo ok\nbv  W=4 B=9 seg+pos  pre: sat 0.93s modelo ok  |  pos: sat 0.75s modelo ok\nint W=4 B=10 seg      pre: unsat 0.03s  |  pos: unsat 0.03s\nint W=4 B=10 seg+pos  pre: unknown 10.0s  |  pos: unknown 10.0s\nbv  W=4 B=10 seg      pre: unsat 3.2s  |  pos: unsat 3.66s\nbv  W=4 B=10 seg+pos  pre: unsat 1.8s  |  pos: unsat 1.11s\nint W=6 B=49 seg      pre: sat 0.98s modelo ok  |  pos: sat 1.62s modelo ok\nint W=6 B=49 seg+pos  pre: unknown 10.0s  |  pos: unknown 10.0s\nbv  W=6 B=49 seg      pre: unknown 13.28s  |  pos: unknown 12.28s\nbv  W=6 B=49 seg+pos  pre: unknown 10.0s  |  pos: unknown 10.0s\nint W=6 B=50 seg      pre: unsat 0.24s  |  pos: unsat 0.28s\nint W=6 B=50 seg+pos  pre: unknown 10.0s  |  pos: unknown 10.0s\nbv  W=6 B=50 seg      pre: unknown 12.09s  |  pos: unknown 11.54s\nbv  W=6 B=50 seg+pos  pre: unknown 10.0s  |  pos: unknown 10.0s\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "ZHCJ",
+      "code_hash": "be4782def51ac1f63908830bb9a22b58",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "int W=8 B=225 seg      pre: (sat, 1.95)  pos: (sat, 1.58)\nint W=8 B=225 seg+pos  pre: (unknown, 60.0)  pos: (unknown, 60.0)\nint W=10 B=961 seg      pre: (sat, 17.77)  pos: (sat, 28.28)\nint W=10 B=961 seg+pos  pre: (unknown, 60.0)  pos: (unknown, 60.0)\nint W=12 B=3969 seg      pre: (unknown, 60.0)  pos: (unknown, 60.0)\nint W=12 B=3969 seg+pos  pre: (unknown, 60.0)  pos: (unknown, 60.0)\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "b0a0689d8b0aebc5fc6c6bf23ddbaa0d",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "system: True\nloop  : Or(And(Or(Not(t + -1*n + s <= -2), Not(2*t + s >= 9)),\n       Or(Not(t + s >= 13), Not(n + -1*s >= 0)),\n       Not(2*t + -1*n + s <= -6)),\n   Exists([k!5, k!4, k!3],\n          And(Or(Not(k!3 + -1*n + k!4 <= -2),\n                 Not(2*k!3 + k!4 >= 9)),\n              Or(Not(k!3 + k!4 >= 13), Not(n + -1*k!4 >= 0)),\n              Not(2*k!3 + -1*n + k!4 <= -6),\n              k!4 <= n,\n              t == 2 + k!3,\n              s == 2 + k!4 + k!3,\n              s <= 15,\n              r == 1 + k!5)))\nbody  : And(Or(Not(t + -1*n + s <= -2), Not(2*t + s >= 9)),\n    Or(Not(t + s >= 13), Not(n + -1*s >= 0)),\n    Not(2*t + -1*n + s <= -6),\n    s <= n)\nstop  : And(Or(Not(t + -1*n + s <= -2), Not(2*t + s >= 9)),\n    Or(Not(t + s >= 13), Not(n + -1*s >= 0)),\n    Not(2*t + -1*n + s <= -6),\n    Not(s <= n))\nerror : Or(Exists([k!5, k!4, k!3],\n          And(Or(And(Or(Not(k!3 + -1*n + k!4 <= -2),\n                        Not(2*k!3 + k!4 >= 9)),\n                     Or(Not(k!3 + k!4 >= 13),\n                        Not(n + -1*k!4 >= 0)),\n                     Not(2*k!3 + -1*n + k!4 <= -6)),\n                 Exists([k!5, k!4, k!3],\n                        And(Or(Not(k!3 + -1*n + k!4 <= -2),\n                               Not(2*k!3 + k!4 >= 9)),\n                            Or(Not(k!3 + k!4 >= 13),\n                               Not(n + -1*k!4 >= 0)),\n                            Not(2*k!3 + -1*n + k!4 <= -6),\n                            k!4 <= n,\n                            k!3 == 2 + k!3,\n                            k!4 == 2 + k!4 + k!3,\n                            k!4 <= 15,\n                            k!5 == 1 + k!5))),\n              t == 2 + k!3,\n              s == 2 + k!4 + k!3,\n              Not(s <= 15),\n              k!4 <= n,\n              r == 1 + k!5)),\n   Exists([k!5, k!4, k!3],\n          And(Or(Not(k!3 + -1*n + k!4 <= -2),\n                 Not(2*k!3 + k!4 >= 9)),\n              Or(Not(k!3 + k!4 >= 13), Not(n + -1*k!4 >= 0)),\n              Not(2*k!3 + -1*n + k!4 <= -6),\n              k!4 <= n,\n              t == 2 + k!3,\n              s == 2 + k!4 + k!3,\n              Not(s <= 15),\n              r == 1 + k!5)))\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "qnkX",
+      "code_hash": "2df45025b2a888ff95666ff671d0c1eb",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "seguro_ate em bv W=6 B=50: (7, 49), 0.07 s\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "d6aff3e41abbab4005880679bdd5b5d5",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "in\u00edcio   : True\nmant\u00e9m-se: True\n\u00e0 sa\u00edda  : True\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "Vxnm",
+      "code_hash": "c14ba0e2dd651512b3b4aa16030d0355",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "DnEU",
+      "code_hash": "ff7c58778fe51b276f83cc1f2a28e313",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ulZA",
+      "code_hash": "eff4fa3223bbd064da656a8df91c7632",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "W =  2: r == isqrt(n) em todos os que terminam: True, primeiro n com overflow = 1, B_max = 1, iguais: True\nW =  4: r == isqrt(n) em todos os que terminam: True, primeiro n com overflow = 9, B_max = 9, iguais: True\nW =  6: r == isqrt(n) em todos os que terminam: True, primeiro n com overflow = 49, B_max = 49, iguais: True\nW =  8: r == isqrt(n) em todos os que terminam: True, primeiro n com overflow = 225, B_max = 225, iguais: True\nW = 10: r == isqrt(n) em todos os que terminam: True, primeiro n com overflow = 961, B_max = 961, iguais: True\nW = 12: r == isqrt(n) em todos os que terminam: True, primeiro n com overflow = 3969, B_max = 3969, iguais: True\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "ecfG",
+      "code_hash": "843099fcab9aabf13c17ed6ae7c5023b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "W = 4:  B = 9 -> sat (0.15s, modelo verificado: True)   B + 1 = 10 -> unsat (0.15s)\nW = 6:  B = 49 -> sat (0.65s, modelo verificado: True)   B + 1 = 50 -> unsat (0.22s)\nW = 8:  B = 225 -> sat (3.77s, modelo verificado: True)   B + 1 = 226 -> unsat (1.42s)\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "Pvdt",
+      "code_hash": "fbcac481b9aaae524872014f0471fdcf",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZBYS",
+      "code_hash": "bfc28ed97b08e911e1ee124eee03a420",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "int W = 4, B = 10: tra\u00e7o v\u00e1lido = True\n   system  n=0  r=0  s=1  t=1\n   loop    n=9  r=0  s=1  t=1\n   body    n=9  r=0  s=1  t=1\n   loop    n=9  r=1  s=4  t=3\n   body    n=9  r=1  s=4  t=3\n   loop    n=9  r=2  s=9  t=5\n   body    n=9  r=2  s=9  t=5\n   error   n=9  r=3  s=16  t=7\nbv W = 4, B = 10: tra\u00e7o v\u00e1lido = True\n   system  n=0  r=0  s=1  t=1\n   loop    n=9  r=0  s=1  t=1\n   body    n=9  r=0  s=1  t=1\n   loop    n=9  r=1  s=4  t=3\n   body    n=9  r=1  s=4  t=3\n   loop    n=9  r=2  s=9  t=5\n   body    n=9  r=2  s=9  t=5\n   error   n=9  r=3  s=0  t=7\nint W = 6, B = 50: tra\u00e7o v\u00e1lido = True\n   system  n=0  r=0  s=1  t=1\n   loop    n=49  r=0  s=1  t=1\n   body    n=49  r=0  s=1  t=1\n   loop    n=49  r=1  s=4  t=3\n   body    n=49  r=1  s=4  t=3\n   loop    n=49  r=2  s=9  t=5\n   body    n=49  r=2  s=9  t=5\n   loop    n=49  r=3  s=16  t=7\n   body    n=49  r=3  s=16  t=7\n   loop    n=49  r=4  s=25  t=9\n   body    n=49  r=4  s=25  t=9\n   loop    n=49  r=5  s=36  t=11\n   body    n=49  r=5  s=36  t=11\n   loop    n=49  r=6  s=49  t=13\n   body    n=49  r=6  s=49  t=13\n   error   n=49  r=7  s=64  t=15\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "xgFU",
+      "code_hash": "73e3fe60998a90202f58264ecd2e516e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "W = 4, B = 9: sat (0.22s, modelo verificado: True)\nW = 6, B = 49: sat (0.52s, modelo verificado: True)\nW = 8, B = 225: sat (1.65s, modelo verificado: True)\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    }
+  ]
+}
