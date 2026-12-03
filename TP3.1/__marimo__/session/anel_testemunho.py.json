@@ -1,0 +1,127 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.24.2",
+    "script_metadata_hash": "aa99b824926f8ba09bc529ece311fae1"
+  },
+  "cells": [
+    {
+      "id": "eksi",
+      "code_hash": "cbd45dd4958569ca377124ab5e9e215c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"trabalho-pratico-3-exercicio-1\">Trabalho Pr\u00e1tico 3 \u2014 Exerc\u00edcio 1</h1>\n<h2 id=\"exclusao-mutua-num-anel-com-testemunho\">Exclus\u00e3o m\u00fatua num anel com testemunho</h2>\n<h3 id=\"problema\">Problema</h3>\n<span class=\"paragraph\"><marimo-tex class=\"arithmatex\">||(N||)</marimo-tex> processos est\u00e3o dispostos em anel e partilham um \u00fanico <strong>testemunho</strong>. Cada\nprocesso <marimo-tex class=\"arithmatex\">||(i||)</marimo-tex> tem tr\u00eas vari\u00e1veis booleanas: <marimo-tex class=\"arithmatex\">||(w_i||)</marimo-tex> (\u00e0 espera), <marimo-tex class=\"arithmatex\">||(c_i||)</marimo-tex> (na sec\u00e7\u00e3o cr\u00edtica)\ne <marimo-tex class=\"arithmatex\">||(t_i||)</marimo-tex> (tem o testemunho). S\u00f3 quem tem o testemunho pode entrar na sec\u00e7\u00e3o cr\u00edtica e,\nao sair, passa-o ao vizinho <marimo-tex class=\"arithmatex\">||(i+1 \\bmod N||)</marimo-tex>. O estado de erro \u00e9 haver dois processos na\nsec\u00e7\u00e3o cr\u00edtica ao mesmo tempo.</span>\n<span class=\"paragraph\">Pretende-se:</span>\n<ol>\n<li>construir o <strong>SFOTS</strong> do sistema em Z3, parametrizado por <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>;</li>\n<li>mostrar que a <strong>k-indu\u00e7\u00e3o</strong> falha para <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> pequeno e explicar o contra-exemplo;</li>\n<li>provar a seguran\u00e7a com o <strong>PDR</strong> e com o algoritmo de <strong>interpolantes e invariantes</strong>,\n   verificando os invariantes obtidos de forma independente;</li>\n<li>mostrar, com <strong>BMC</strong>, que a variante com regenera\u00e7\u00e3o do testemunho \u00e9 insegura;</li>\n<li>comparar o PDR, os interpolantes e o <strong>Spacer</strong> para <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex> crescente.</li>\n</ol>\n<h3 id=\"abordagem\">Abordagem</h3>\n<span class=\"paragraph\">O sistema \u00e9 modelado como um SFOTS <marimo-tex class=\"arithmatex\">||(\\langle \\mathsf{X}, \\mathsf{I}, \\mathsf{T}, \\mathsf{E}\\rangle||)</marimo-tex>\n(como na ficha 9), com o estado representado por vari\u00e1veis do <strong>Z3</strong> e os predicados\n<code>init</code>, <code>trans</code> e <code>erro</code>. Intuitivamente o sistema \u00e9 seguro porque s\u00f3 h\u00e1 um testemunho,\nmas nenhuma regra o diz diretamente: cada algoritmo tem de descobrir um <strong>invariante</strong>\nque o justifique.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "aCUY",
+      "code_hash": "bbfbaa077ba1a6e3ecbd2f122538a255",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "IEUE",
+      "code_hash": "5c6ed06e33940f98620dd2d0e8d89eb2",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"1-o-sfots\">1. O SFOTS</h2>\n<h3 id=\"estado-variaveis\">Estado: vari\u00e1veis</h3>\n<span class=\"paragraph\">Para cada processo <marimo-tex class=\"arithmatex\">||(i||)</marimo-tex> h\u00e1 tr\u00eas vari\u00e1veis: <marimo-tex class=\"arithmatex\">||(w_i||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(c_i||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(t_i||)</marimo-tex>. S\u00e3o <marimo-tex class=\"arithmatex\">||(3N||)</marimo-tex> vari\u00e1veis no total.</span>\n<span class=\"paragraph\"><strong>Inteiros 0/1 em vez de booleanos.</strong> O PDR de <code>pdr_lia.py</code> (al\u00ednea 3) s\u00f3 aceita vari\u00e1veis\ninteiras. Para usarmos o <strong>mesmo modelo</strong> em todos os algoritmos, cada booleano \u00e9\nrepresentado por um inteiro que s\u00f3 pode valer <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex> ou <marimo-tex class=\"arithmatex\">||(1||)</marimo-tex>.</span>\n<span class=\"paragraph\">Tal como na ficha 7 e no TP2, para descrever uma execu\u00e7\u00e3o com v\u00e1rios passos precisamos de\nv\u00e1rias <strong>c\u00f3pias</strong> das vari\u00e1veis de estado: a fun\u00e7\u00e3o <code>declare(N, k)</code> cria a <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex>-\u00e9sima c\u00f3pia,\ncomo um dicion\u00e1rio nome \u2192 vari\u00e1vel do Z3.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "uCJU",
+      "code_hash": "1c1fc053c225c10c65051e0d803de9b4",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bQGG",
+      "code_hash": "95803b02555aa6680acd13bfa05870bd",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "nomes: ['w0', 'c0', 't0', 'w1', 'c1', 't1']\nc\u00f3pia 0: {'w0': w0_0, 'c0': c0_0, 't0': t0_0, 'w1': w1_0, 'c1': c1_0, 't1': t1_0}\nc\u00f3pia 1: {'w0': w0_1, 'c0': c0_1, 't0': t0_1, 'w1': w1_1, 'c1': c1_1, 't1': t1_1}\nw0 na c\u00f3pia 0: w0_0 | w0 na c\u00f3pia 1: w0_1\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "nhXp",
+      "code_hash": "e5c2465ee760df069e850c67a5ac3510",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"dominio-estado-inicial-e-estado-de-erro\">Dom\u00ednio, estado inicial e estado de erro</h3>\n<span class=\"paragraph\"><strong>Dom\u00ednio.</strong> Como as vari\u00e1veis s\u00e3o inteiras, \u00e9 preciso impor que s\u00f3 tomam os valores <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(1||)</marimo-tex>:</span>\n<marimo-tex class=\"arithmatex\">||[dominio(s) \\equiv \\bigwedge_{v} \\big(0 \\le s_v \\le 1\\big)||]</marimo-tex><span class=\"paragraph\">Esta restri\u00e7\u00e3o vai fazer parte da rela\u00e7\u00e3o de transi\u00e7\u00e3o, para que todo o estado gerado por uma transi\u00e7\u00e3o seja v\u00e1lido.</span>\n<span class=\"paragraph\"><strong>Estado inicial.</strong> Todos os processos est\u00e3o inativos e s\u00f3 o processo <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex> tem o testemunho:</span>\n<marimo-tex class=\"arithmatex\">||[init(s) \\equiv \\bigwedge_{i} \\big(w_i = 0 \\land c_i = 0\\big) \\;\\land\\; t_0 = 1 \\;\\land\\; \\bigwedge_{i \\neq 0} t_i = 0||]</marimo-tex><span class=\"paragraph\"><strong>Estado de erro.</strong> Dois processos est\u00e3o na sec\u00e7\u00e3o cr\u00edtica ao mesmo tempo:</span>\n<marimo-tex class=\"arithmatex\">||[erro(s) \\equiv \\bigvee_{i&lt;j} \\big(c_i = 1 \\land c_j = 1\\big)||]</marimo-tex><span class=\"paragraph\">Os tr\u00eas s\u00e3o predicados sobre um estado <marimo-tex class=\"arithmatex\">||(s||)</marimo-tex> que devolvem uma f\u00f3rmula do Z3, tal como o <code>init</code> da ficha 7, e por isso podem ser aplicados a qualquer c\u00f3pia das vari\u00e1veis.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "RTOy",
+      "code_hash": "07abae6f6dfddaad005390bdf66cc254",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "zewt",
+      "code_hash": "fc2f270d853b137a32944e03320d7851",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "init \u00e9 satisfaz\u00edvel: sat\nestado inicial: {'w0': 0, 'c0': 0, 't0': 1, 'w1': 0, 'c1': 0, 't1': 0, 'w2': 0, 'c2': 0, 't2': 0}\nexiste outro estado inicial: unsat\ninit \u2227 erro: unsat\nerro: Or(And(c0_0 == 1, c1_0 == 1),\n   And(c0_0 == 1, c2_0 == 1),\n   And(c1_0 == 1, c2_0 == 1))\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    }
+  ]
+}
