@@ -1054,6 +1054,8 @@ def _(mo):
     - **Interpolantes** (`itp_mc`): conclui sempre em $(n, m) = (0, 0)$, numa iteração, porque é o majorante que faz o trabalho. O tempo também cresce com $N$ e o invariante é o maior dos três, porque o majorante acumula disjunções de fronteiras.
 
     Na variante com regeneração, o PDR e o `itp_mc` detetam a insegurança à mesma profundidade para $N = 2$ e $N = 3$ (7 frames; $(n, m) = (3, 2)$). Isto está de acordo com o BMC: o traço de erro só envolve dois processos, por isso o seu comprimento (5 transições) não depende de $N$.
+
+    A tabela pára em $N = 3$. De $N = 2$ para $N = 3$ o tempo do PDR e do `itp_mc` já aumenta várias vezes (o PDR passa para dezenas de segundos), para um espaço de estados 8 vezes maior. Com $N = 4$ ($4096$ estados) os tempos deixam de ser razoáveis para correr a tabela completa no notebook, e o próprio enunciado aponta para tempos da ordem dos minutos a partir de $N = 5$.
     """)
     return
 
@@ -1191,6 +1193,7 @@ def _(mo):
     - **O invariante à mão** diz o argumento informal: há um só testemunho, e quem está na secção crítica tem-no.
     - **É indutivo** para todos os $N$ testados e muito mais pequeno do que os invariantes dos algoritmos ($N + 1$ condições). Na variante com regeneração **falha a indução**, porque aí pode haver dois testemunhos.
     - **$k$-indução reforçada:** com a propriedade $\mathsf{inv} \land \lnot\mathsf{E}$, a indução passa logo com $k = 1$ (é a condição de indução de `e_invariante`), porque $\mathsf{inv}$ exclui os estados inacessíveis que faziam a $k$-indução da alínea 2 falhar.
+    -  Isto é uma justificação a partir de `e_invariante`; não corremos a `k_inducao` com esta propriedade.
     """)
     return
 
