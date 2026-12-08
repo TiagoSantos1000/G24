@@ -29,7 +29,7 @@ def _(mo):
     2. mostrar que a **k-indução** falha para $k$ pequeno e explicar o contra-exemplo;
     3. provar a segurança com o **PDR** e com o algoritmo de **interpolantes e invariantes**,
        verificando os invariantes obtidos de forma independente;
-    4. mostrar, com **BMC**, que a variante com regeneração do testemunho é insegura;
+    4. mostrar que a variante com **regeneração** do testemunho é insegura: o PDR e os interpolantes detetam-no e o **BMC** dá um traço de erro;
     5. comparar o PDR, os interpolantes e o **Spacer** para $N$ crescente.
 
     ### Abordagem
@@ -96,7 +96,7 @@ def _(z3):
 
 @app.cell
 def _(declare, nomes):
-    _s0 = declare(3, 0)
+    _s0 = declare(2, 0)
     _s1 = declare(2, 1)
     print("nomes:", nomes(2))
     print("cópia 0:", _s0)
@@ -218,7 +218,7 @@ def _(dominio, nomes, z3):
         for i in range(N):
             j = (i + 1) % N                       # vizinho seguinte no anel
             w, c, tk, tj = f"w{i}", f"c{i}", f"t{i}", f"t{j}"
-        
+
             inativo = z3.And(s[w] == 0, s[c] == 0)
 
             # pedir: inativo passa a estar à espera
@@ -469,14 +469,14 @@ def _(mostra_estado, nomes, regra_usada, z3):
         if solver.check() == z3.sat: #se encontrar, a indução falha e retorna o false
             m = solver.model()
             resultado["passo"] = False
-        
+
             # contra-exemplo: lista de (estado, regra que levou a ele)
             ce = [(mostra_estado(N, m, estados[0]), "")]
             for i in range(1, k + 1):
                 regra = regra_usada(N, m, estados[i - 1], estados[i], S["regenera"])
                 ce.append((mostra_estado(N, m, estados[i]), regra))
             resultado["contraexemplo"] = ce
-        
+
             # os valores (0/1) de cada estado do contra-exemplo, pela ordem de nomes(N)
             valores = []
             for e in estados:
@@ -491,7 +491,7 @@ def _(mostra_estado, nomes, regra_usada, z3):
 
 @app.cell
 def _(anel, k_inducao):
-    _r = k_inducao(anel(3), 8) #cehga ao erro em apenas um passo, k = 1
+    _r = k_inducao(anel(3), 1) #chega ao erro em apenas um passo, k = 1
     print("caso base:", _r["base"], "| passo indutivo:", _r["passo"])
     print("contra-exemplo ao passo indutivo:")
     for _estado, _regra in _r["contraexemplo"]:
@@ -632,7 +632,8 @@ def _():
     _saidas, _defs = pdr_lia.app.run()   # executa o notebook do professor e devolve o que ele define
     CFA = _defs["CFA"]
     PDR = _defs["PDR"]
-    return CFA, PDR
+    spacer = _defs["spacer"]             # o mesmo sistema de CHCs entregue ao Spacer
+    return CFA, PDR, spacer
 
 
 @app.cell
@@ -644,8 +645,8 @@ def _(CFA, PDR, nomes, time, z3):
         Xp = {n: z3.Int(n + "'") for n in nomes(N)}     # e os seus clones: w0', c0', ...
         fica_igual = z3.And([Xp[n] == X[n] for n in nomes(N)])
         ramos = {
-            ("system", "do"): S["init"](Xp),                       # entra em do no estado inicial
-            ("do", "do"):     S["trans"](X, Xp),                   # uma transição do sistema
+            ("system", "do"): S["init"](Xp),                       # o primeiro estado em do é o estado inicial
+            ("do", "do"):     S["trans"](X, Xp),                   # cada volta ao do é uma transição do sistema
             ("do", "error"):  z3.And(S["erro"](X), fica_igual),    # chegou-se a um erro
         }
         return CFA(nomes(N), ramos, f"anel com N = {N}")
@@ -664,7 +665,7 @@ def _(CFA, PDR, nomes, time, z3):
         N = S["N"]
         return lambda s: z3.substitute(F, *[(z3.Int(n), s[n]) for n in nomes(N)])
 
-    return invariante_pdr, pdr_anel
+    return anel_para_cfa, invariante_pdr, pdr_anel
 
 
 @app.cell
@@ -683,6 +684,523 @@ def _(anel, e_invariante, invariante_pdr, pdr_anel):
 def _(mo):
     mo.md(r"""
     O PDR responde `sat`: existe um modelo das CHCs, por isso o sistema é **seguro**. O invariante obtido para o local `do` passa nas três condições de `e_invariante`. O PDR não usou nenhuma informação dada por nós: aprendeu sozinho os lemas que excluem os estados inacessíveis que faziam falhar a $k$-indução. O invariante é porém **grande** (uma conjunção de dezenas de lemas sobre estados concretos), muito menos legível do que o argumento informal "há um só testemunho e quem está na secção crítica tem-no".
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 3.2 Algoritmo de interpolantes e invariantes
+
+    O objetivo é o mesmo do PDR: encontrar um **invariante indutivo** que contenha todos os estados alcançáveis e nenhum estado de erro. O método é diferente.
+
+    O algoritmo olha para dois conjuntos de estados:
+
+    - $R_n$: estados alcançáveis a partir de $I$ em até $n$ transições (os estados "bons");
+    - $U_m$: estados que chegam a $E$ em até $m$ transições (os estados "maus").
+
+    Em cada iteração:
+
+    1. Se $R_n$ e $U_m$ se intersetam, existe um caminho de $I$ até $E$ e o sistema é **inseguro**.
+    2. Caso contrário, calcula-se um **interpolante** $C$ ("fronteira") tal que $R_n \to C$ e $C \land U_m \to \bot$.
+    3. Se $C \land T \land \lnot C'$ é insatisfazível, $C$ é invariante e o sistema é **seguro**.
+    4. Se não, tenta-se um **majorante**: alarga-se $C$ com os estados para onde ele "foge", até ficar fechado sem tocar em $U_m$.
+    5. Se nada disto resulta, aumenta-se $n$ ou $m$ (alternadamente) e repete-se.
+
+    O interpolante é calculado **via CHCs**, tal como na aula de 23 de novembro. O predicado $Itp$ é a incógnita e as duas condições
+
+    $$A \to Itp \qquad\qquad Itp \land B \to \bot$$
+
+    são cláusulas de Horn, que o Spacer (`SolverFor("HORN")`) resolve. O modelo devolvido pode conter quantificadores, que eliminamos com a tática `qe`.
+    """)
+    return
+
+
+@app.cell
+def _(z3):
+    def variaveis_livres(f): #devolve o conjunto de todas as variáveis que aparecem numa fórmula
+        # devolve todas as variáveis (constantes não interpretadas) que aparecem em f
+        vistos, vs = set(), set()
+        def visita(g):
+            if g in vistos: return
+            vistos.add(g)
+            if z3.is_app(g):
+                # uma variável é uma aplicação sem argumentos e não interpretada (ex.: w0_x1)
+                if g.num_args() == 0 and g.decl().kind() == z3.Z3_OP_UNINTERPRETED:
+                    vs.add(g)
+                for h in g.children(): visita(h)
+            elif z3.is_quantifier(g):
+                visita(g.body())
+        visita(f)
+        return vs
+
+    def tem_quantificadores(f):
+        #diz True se a fórmula tem algum ForAll ou Exists em qualquer sítio.
+        if z3.is_quantifier(f): return True
+        return z3.is_app(f) and any(tem_quantificadores(h) for h in f.children())
+
+    def sem_quantificadores(f):
+        #recebe uma fórmula que pode ter quantificadores e devolve uma equivalente sem quantificadores.
+        if not tem_quantificadores(f):
+            return z3.simplify(f)
+        g = z3.Goal(); g.add(f)
+        t = z3.Then(z3.Tactic("qe"), z3.Tactic("ctx-solver-simplify"))
+        return z3.simplify(z3.Or([z3.And(*sg) for sg in t(g)]))
+
+    def interpolante(A, B): # procura C (a "fronteira") tal que  A -> C  e  C ∧ B -> False
+
+        As, Bs = variaveis_livres(A), variaveis_livres(B) # calcula as variáveis de A e de B
+        comuns = sorted(As & Bs, key=str)                 # C só pode falar das variáveis comuns a A e B
+        # Itp é o predicado desconhecido (a incógnita das CHCs)
+        Itp = z3.Function("Itp", *([v.sort() for v in comuns] + [z3.BoolSort()]))
+        C = Itp(*comuns)
+        s = z3.SolverFor("HORN")                   # solver de CHCs (Spacer)
+        s.add(z3.ForAll(list(As), z3.Implies(A, C)),                            # A -> C : tudo o que é bom está em C(dentro da fronteira)
+              z3.ForAll(list(Bs), z3.Implies(z3.And(C, B), z3.BoolVal(False)))) # C ∧ B -> False:nada do que é mau está em C
+        if s.check() != z3.sat:   # sem solução: A e B intersetam-se
+            return None
+        return sem_quantificadores(s.model().eval(C))   # Spacer encontrou um formula para Itp
+
+    def unsat(*fs):
+        # True se a conjunção das fórmulas é impossível
+        s = z3.Solver(); s.add(*fs)
+        return s.check() == z3.unsat
+
+    def renomeia(f, de, para):
+        # troca as variáveis de um estado pelas de outro (ex.: estado y_m -> estado X)
+        return z3.substitute(f, *[(de[n], para[n]) for n in de])
+        # procura C (a "fronteira") tal que  A -> C  e  C ∧ B -> False
+
+    def iguais(a, b):
+        # os dois estados têm os mesmos valores em todas as variáveis
+        return z3.And([a[n] == b[n] for n in a])
+
+    return iguais, interpolante, renomeia, unsat
+
+
+@app.cell
+def _(iguais, interpolante, renomeia, time, unsat, z3):
+    def itp_mc(S, max_iter=30, max_maj=10):
+        X = lambda i: S["declare"](f"x{i}")   # estados do lado "bom" (para a frente a partir de I)
+        Y = lambda j: S["declare"](f"y{j}")   # estados do lado "mau" (para trás a partir de E)
+        base = S["X"]                         # estado genérico onde escrevemos o invariante final
+        inicio = time.time()
+        res = lambda r, inv, n, m, it: {"resultado": r, "invariante": inv, "n": n, "m": m,
+                                        "iteracoes": it, "tempo": time.time() - inicio}
+
+        # caso trivial: o próprio estado inicial já é erro
+        if not unsat(S["init"](base), S["erro"](base)):
+            return res("unsafe", None, 0, 0, 0)
+
+        n = m = 0
+        R = S["init"](X(0))                                   # R_0: só o estado inicial
+        U = z3.And(S["erro"](Y(0)), S["dominio"](Y(0)))       # U_0: só os estados de erro
+
+        for it in range(1, max_iter + 1): #cada iteração tem 5 passos
+
+            # passo 1: R_n e U_m tocam-se? (o último estado de R é igual ao primeiro de U)
+            A = z3.And(R, iguais(X(n), Y(m)))
+            if not unsat(A, U):
+                return res("unsafe", None, n, m, it)          # há caminho de I até ao E(logo estado inseguro)
+
+            # passo 2: fronteira C entre R_n e U_m, calcula o interpolante e passa-o para o estado genérico.
+            C = renomeia(interpolante(A, U), Y(m), base)
+
+            # passo 3: C(fronteira) é invariante? (é verdade: se de dentro de C, uma transição nunca sai de C)
+            # Se não existe, C está fechada
+            Xa, Xb = X(n), X(n + 1)
+            if unsat(S["dominio"](Xa), renomeia(C, base, Xa),
+                     S["trans"](Xa, Xb), z3.Not(renomeia(C, base, Xb))):
+                return res("safe", C, n, m, it)
+
+            # passo 4: majorante, alargar C até ficar fechado
+            Smaj = C
+            for k in range(max_maj):
+                # estados para onde se vai a partir de Smaj com uma transição
+                A5 = z3.And(S["dominio"](X(n)), renomeia(Smaj, base, X(n)), S["trans"](X(n), Y(m)))
+                if not unsat(A5, U):
+                    break                                      # se alargar tocaria no erro: desiste
+                Cs = renomeia(interpolante(A5, U), Y(m), base) # se não nova fronteira para esses estados
+                if unsat(S["dominio"](base), Cs, z3.Not(Smaj)):
+                    return res("safe", Smaj, n, m, it)        # não acrescenta nada: Smaj está fechado
+                Smaj = z3.simplify(z3.Or(Smaj, Cs))           # junta os estados para onde "fugia"
+
+            # passo 5: se isso falhar, aumentam-se os conjuntos (n ou m, alternadamente) e repete-se tudo com pedaços maiores
+            if it % 2 == 1:
+                R = z3.And(R, S["trans"](X(n), X(n + 1))); n += 1                          # mais um passo para a frente(n+=1)
+            else:
+                U = z3.And(U, S["trans"](Y(m + 1), Y(m)), S["dominio"](Y(m + 1))); m += 1  # mais um passo para trás(m+=1)
+
+        return res("unknown", None, n, m, max_iter)           # esgotou as iterações sem concluir
+
+    return (itp_mc,)
+
+
+@app.cell
+def _(anel, e_invariante, itp_mc, renomeia):
+    _S = anel(2)
+    _r = itp_mc(_S)
+    print(_r["resultado"], "| (n, m) =", (_r["n"], _r["m"]), "| iterações:", _r["iteracoes"],
+          "| tempo:", round(_r["tempo"], 2), "s")
+    # verificação independente do invariante encontrado
+    e_invariante(_S, lambda s: renomeia(_r["invariante"], _S["X"], s))
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    O algoritmo responde **seguro** logo na primeira iteração, com $n = m = 0$: não foi preciso aumentar $R_n$ nem $U_m$. O invariante devolvido passa nas três condições de `e_invariante`, o que confirma de forma independente que o sistema é seguro para $N = 2$.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 4. Variante com regeneração
+
+    Acrescenta-se a regra **regenerar**: um processo à espera e sem testemunho cria um testemunho novo ($w_i \land \lnot t_i \to t_i' = 1$). A ideia é recuperar um testemunho perdido, mas no nosso sistema o testemunho nunca se perde, por isso a regra pode criar um **segundo** testemunho. Com dois testemunhos, dois processos podem entrar na secção crítica ao mesmo tempo, e o sistema deixa de ser seguro.
+
+    Usamos `anel(N, regenera=True)`, já definido na alínea 1, e aplicamos os dois algoritmos da alínea 3, que devem agora detetar a insegurança:
+
+    - o **PDR** responde `unsat` e devolve o caminho de locais do CFA até `error`;
+    - o **`itp_mc`** responde `unsafe` e devolve o par $(n, m)$ em que $R_n$ e $U_m$ se intersetaram.
+    """)
+    return
+
+
+@app.cell
+def _(anel, itp_mc, pdr_anel):
+    _S = anel(2, regenera=True)
+
+    # PDR: com unsat, a testemunha é o caminho de locais do CFA até ao erro
+    _r = pdr_anel(_S)
+    print("PDR:", _r["resultado"], "| frames:", _r["frames"], "| tempo:", round(_r["tempo"], 2), "s")
+    print("     caminho:", " → ".join(_r["testemunha"]))
+
+    # interpolantes: com unsafe, (n, m) diz onde os pedaços bom e mau se tocaram
+    _r2 = itp_mc(_S)
+    print("ITP:", _r2["resultado"], "| (n, m) =", (_r2["n"], _r2["m"]), "| iterações:", _r2["iteracoes"],
+          "| tempo:", round(_r2["tempo"], 2), "s")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Os dois algoritmos detetam a insegurança. O caminho do PDR entra em `do` pelo estado inicial e faz depois 5 transições `do → do` antes de chegar a `error`.
+
+    O `itp_mc` deteta o encontro com $(n, m) = (3, 2)$, ou seja, $3$ passos a partir de $I$ mais $2$ passos até $E$, também $5$ transições.
+
+    Os dois concordam no comprimento do caminho, mas nenhum mostra que regras foram usadas. Para isso usamos o BMC.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Traço de erro com BMC
+
+    A função `bmc(S, K)` procura o traço mais curto de $I$ até $E$: para $k = 0, 1, \dots, K$ testa se existe um caminho de $k$ transições cujo último estado é erro. O primeiro $k$ que dá `sat` é o comprimento mínimo. Se nenhum der, devolve `None`.
+    """)
+    return
+
+
+@app.cell
+def _(mostra_estado, regra_usada, z3):
+    def bmc(S, K):
+        # devolve o traço mais curto (<= K transições) de I até E, ou None
+        N = S["N"]
+        estados = [S["declare"](0)]
+        s = z3.Solver()
+        s.add(S["init"](estados[0]))                  # o traço começa no estado inicial
+        for k in range(K + 1):
+            s.push()                                  # guarda o solver antes de testar o erro
+            s.add(S["erro"](estados[k]))              # o último estado (k) é erro?
+            if s.check() == z3.sat:
+                m = s.model()
+                traco = [(mostra_estado(N, m, estados[0]), None)]
+                for i in range(1, k + 1):             # em cada passo, o estado e a regra usada
+                    traco.append((mostra_estado(N, m, estados[i]),
+                                  regra_usada(N, m, estados[i - 1], estados[i], S["regenera"])))
+                return traco
+            s.pop()                                   # tira a condição de erro
+            estados.append(S["declare"](k + 1))       # acrescenta mais um estado
+            s.add(S["trans"](estados[k], estados[k + 1]))   # ligado ao anterior por uma transição
+        return None
+
+    return (bmc,)
+
+
+@app.cell
+def _(anel, bmc):
+    _traco = bmc(anel(2, regenera=True), 10)
+    for _i, (_estado, _regra) in enumerate(_traco):
+        print(f"estado {_i}: {_estado}" + (f"   <- {_regra}" if _regra else ""))
+
+    print("\nsem regenerar:", bmc(anel(2), 10)) #sem a regra regenerar não chega a estado de erro
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    O traço mais curto tem $5$ transições, o mesmo comprimento dado pelo PDR e pelo `itp_mc`. Os dois processos pedem para entrar. O processo 1, à espera e sem testemunho, **regenera** um testemunho, e a partir daí há dois testemunhos no anel. Cada processo entra na secção crítica com o seu, e chega-se ao erro $c_0 \land c_1$.
+
+    Sem a regra regenerar, `bmc` devolve `None` até $K = 10$, o que está de acordo com a segurança provada na alínea 3.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 5. Comparação: PDR, interpolantes e Spacer
+
+    Para $N$ crescente, corremos os três algoritmos na versão segura e na variante com regeneração e registamos:
+
+    - o **resultado**;
+    - o **tempo** de execução;
+    - o número de **iterações**: frames do PDR, par $(n, m)$ e número de iterações do `itp_mc`. O Spacer não expõe este valor;
+    - a **dimensão do invariante**, medida como o número de átomos distintos (comparações como $t_0 = 1$) da fórmula. Para o PDR mostramos também o número de lemas.
+
+    O **Spacer** é usado através da função `spacer` de `pdr_lia.py`, que entrega ao Z3 o mesmo sistema de CHCs construído a partir do CFA da alínea 3.
+    """)
+    return
+
+
+@app.cell
+def _(
+    anel,
+    anel_para_cfa,
+    e_invariante,
+    invariante_pdr,
+    itp_mc,
+    pdr_anel,
+    renomeia,
+    spacer,
+    time,
+    z3,
+):
+    def dimensao(f):
+        # número de átomos distintos (comparações como t0 == 1) na fórmula
+        atomos, vistos = set(), set()
+        def visita(g):
+            if g.get_id() in vistos: return
+            vistos.add(g.get_id())
+            if z3.is_and(g) or z3.is_or(g) or z3.is_not(g):
+                for h in g.children(): visita(h)       # desce pelos And/Or/Not
+            elif not (z3.is_true(g) or z3.is_false(g)):
+                atomos.add(g.get_id())                 # chegou a um átomo
+        visita(f)
+        return len(atomos)
+
+    def spacer_anel(S):
+        # corre o Spacer sobre as CHCs do CFA do anel
+        inicio = time.time()
+        r, inv = spacer(anel_para_cfa(S), timeout_ms=120_000)
+        return {"resultado": r, "invariante": None if inv is None else inv["do"],
+                "tempo": time.time() - inicio}
+
+    def compara(Ns):
+        # uma linha da tabela por cada N e cada versão (segura / regeneração)
+        tabela = []
+        for N in Ns:
+            for regenera in (False, True):
+                S = anel(N, regenera)
+                p = pdr_anel(S)
+                i = itp_mc(S)
+                s = spacer_anel(S)
+                tabela.append({
+                    "N": N, "regenera": regenera,
+                    "PDR": p["resultado"], "PDR tempo": round(p["tempo"], 2),
+                    "PDR frames": p["frames"], "PDR lemas": p["lemas"],
+                    "PDR dim": dimensao(p["testemunha"]["do"]) if p["resultado"] == "sat" else "-",
+                    "ITP": i["resultado"], "ITP tempo": round(i["tempo"], 2),
+                    "ITP (n,m)": str((i["n"], i["m"])), "ITP iterações": i["iteracoes"],
+                    "ITP dim": dimensao(i["invariante"]) if i["invariante"] is not None else "-",
+                    "Spacer": s["resultado"], "Spacer tempo": round(s["tempo"], 2),
+                    "Spacer dim": dimensao(s["invariante"]) if s["invariante"] is not None else "-",
+                    # verificação independente de cada invariante devolvido
+                    "PDR inv ok": e_invariante(S, invariante_pdr(S, p["testemunha"]["do"]))["é invariante"]
+                                  if p["resultado"] == "sat" else "-",
+                    "ITP inv ok": e_invariante(S, lambda e: renomeia(i["invariante"], S["X"], e))["é invariante"]
+                                  if i["invariante"] is not None else "-",
+                    "Spacer inv ok": e_invariante(S, invariante_pdr(S, s["invariante"]))["é invariante"]
+                                     if s["invariante"] is not None else "-",
+                })
+        return tabela
+
+    return (compara,)
+
+
+@app.cell
+def _(compara, mo):
+    tabela5 = compara([2, 3])
+    mo.ui.table(tabela5, selection=None)
+    return (tabela5,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Os três algoritmos dão sempre o mesmo veredicto: seguro na versão normal e inseguro com regeneração. Os tempos, o número de lemas e a dimensão dos invariantes variam um pouco de execução para execução (dependem dos modelos que o Z3 escolhe), mas as tendências mantêm-se:
+
+    - **Spacer**: é de longe o mais rápido (menos de 1 s) e o que dá o invariante mais pequeno. A sua generalização produz invariantes próximos do argumento informal (não há dois testemunhos e quem está na secção crítica tem-no).
+    - **PDR**: é o que mais cresce com $N$: de $N = 2$ para $N = 3$ o tempo e o número de lemas aumentam várias vezes. Cada lema exclui um conjunto de estados, e o número de estados cresce exponencialmente com $N$ ($3N$ variáveis).
+    - **Interpolantes** (`itp_mc`): conclui sempre em $(n, m) = (0, 0)$, numa iteração, porque é o majorante que faz o trabalho. O tempo também cresce com $N$ e o invariante é o maior dos três, porque o majorante acumula disjunções de fronteiras.
+
+    Na variante com regeneração, o PDR e o `itp_mc` detetam a insegurança à mesma profundidade para $N = 2$ e $N = 3$ (7 frames; $(n, m) = (3, 2)$). Isto está de acordo com o BMC: o traço de erro só envolve dois processos, por isso o seu comprimento (5 transições) não depende de $N$.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Testes
+
+    Verificamos automaticamente que:
+
+    - para $N \le 3$, a resposta dos três algoritmos coincide com uma **pesquisa em largura (BFS)** dos estados acessíveis, feita em Python sem usar as fórmulas do Z3, o que a torna uma referência independente;
+    - todos os invariantes devolvidos passam em `e_invariante` (colunas "inv ok" da tabela);
+    - o traço devolvido por `bmc` é de facto um traço do SFOTS: começa em $\mathsf{I}$, cada passo satisfaz $\mathsf{T}$ e acaba em $\mathsf{E}$.
+    """)
+    return
+
+
+@app.cell
+def _(nomes):
+    #Código (BFS)
+
+    def muda(e, alteracoes):
+        # cópia do estado e com algumas variáveis alteradas
+        novo = dict(e)
+        novo.update(alteracoes)
+        return novo
+
+    def sucessores(N, e, regenera=False):
+        # aplica as regras diretamente em Python (sem Z3) e devolve os estados seguintes
+        res = []
+        for i in range(N):
+            j = (i + 1) % N
+            w, c, t, tj = f"w{i}", f"c{i}", f"t{i}", f"t{j}"
+            inativo = e[w] == 0 and e[c] == 0
+            if inativo:                              res.append(muda(e, {w: 1}))                 # pedir
+            if e[w] == 1 and e[t] == 1:              res.append(muda(e, {w: 0, c: 1}))           # entrar
+            if e[c] == 1:                            res.append(muda(e, {c: 0, t: 0, tj: 1}))    # sair
+            if inativo and e[t] == 1:                res.append(muda(e, {t: 0, tj: 1}))          # passar
+            if regenera and e[w] == 1 and e[t] == 0: res.append(muda(e, {t: 1}))                 # regenerar
+        return res
+
+    def bfs(N, regenera=False):
+        # explora todos os estados acessíveis; devolve (seguro?, nº de estados visitados)
+        inicial = {n: 0 for n in nomes(N)}
+        inicial["t0"] = 1
+        chave = lambda e: tuple(e[n] for n in nomes(N))     # o estado como tuplo, para o guardar em vistos
+        vistos = {chave(inicial)}
+        fila = [inicial]
+        while fila:
+            e = fila.pop(0)
+            if any(e[f"c{i}"] == 1 and e[f"c{j}"] == 1 for i in range(N) for j in range(i + 1, N)):
+                return False, len(vistos)                    # encontrou um erro acessível
+            for f in sucessores(N, e, regenera):
+                if chave(f) not in vistos:
+                    vistos.add(chave(f))
+                    fila.append(f)
+        return True, len(vistos)                             # explorou tudo sem erros
+
+    return (bfs,)
+
+
+@app.cell
+def _(z3):
+    #Código (validar o traço do BMC)
+
+    def valida_traco(S, traco):
+        # confirma que o traço é do SFOTS: fixa os valores de cada estado e testa I, T e E
+        estados = [S["declare"](f"v{k}") for k in range(len(traco))]
+        s = z3.Solver()
+        for e, (texto, _) in zip(estados, traco):
+            for parte in texto.split():                      # ex.: "P0:101"
+                i, bits = parte[1:].split(":")
+                for v, b in zip("wct", bits):
+                    s.add(e[f"{v}{i}"] == int(b))
+        s.add(S["init"](estados[0]))                         # começa no estado inicial
+        for a, b in zip(estados, estados[1:]):
+            s.add(S["trans"](a, b))                          # cada passo é uma transição
+        s.add(S["erro"](estados[-1]))                        # acaba num erro
+        return s.check() == z3.sat
+
+    return (valida_traco,)
+
+
+@app.cell
+def _(anel, bfs, bmc, tabela5, valida_traco):
+    #Código (correr os testes)
+
+    _seguro = lambda r: r in ("sat", "safe")     # PDR/Spacer dizem sat, o itp_mc diz safe
+
+    for _l in tabela5:
+        _ref, _n = bfs(_l["N"], _l["regenera"])
+        _concordam = _seguro(_l["PDR"]) == _seguro(_l["ITP"]) == _seguro(_l["Spacer"]) == _ref
+        _invs = all(_l[_c] in (True, "-") for _c in ["PDR inv ok", "ITP inv ok", "Spacer inv ok"])
+        print(f"N = {_l['N']}, regenera = {_l['regenera']}: BFS -> {'seguro' if _ref else 'inseguro'} "
+              f"({_n} estados) | algoritmos concordam com a BFS: {_concordam} | invariantes válidos: {_invs}")
+
+    for _N in [2, 3]:
+        _S = anel(_N, regenera=True)
+        print(f"N = {_N}: traço do bmc é válido: {valida_traco(_S, bmc(_S, 10))}")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Bónus: invariante à mão
+
+    O argumento informal da secção "Contexto" é: *há exatamente um testemunho e quem está na secção crítica tem-no*. Em fórmula:
+
+    $$\mathsf{inv} \;\equiv\; \Big(\sum_i t_i = 1\Big) \;\land\; \bigwedge_i \big(c_i \to t_i\big)$$
+
+    Implica a segurança: se $c_i$ e $c_j$ com $i \neq j$, então $t_i$ e $t_j$, e a soma dos testemunhos seria pelo menos 2. Verificamos com `e_invariante` que é indutivo, para a versão normal e para a variante com regeneração.
+    """)
+    return
+
+
+@app.cell
+def _(anel, e_invariante, z3):
+    def invariante_manual(N, s):
+        um  = z3.Sum([s[f"t{i}"] for i in range(N)]) == 1                                # há exatamente um testemunho
+        tem = z3.And([z3.Implies(s[f"c{i}"] == 1, s[f"t{i}"] == 1) for i in range(N)])   # quem esta na secção crítica tem o testemunho
+        return z3.And(um, tem)
+
+    for _N in [2, 3, 4, 5, 6]:
+        print(f"N = {_N}:",
+              "normal", e_invariante(anel(_N), lambda s: invariante_manual(_N, s)),
+              "| regenera", e_invariante(anel(_N, True), lambda s: invariante_manual(_N, s)))
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    - **O invariante à mão** diz o argumento informal: há um só testemunho, e quem está na secção crítica tem-no.
+    - **É indutivo** para todos os $N$ testados e muito mais pequeno do que os invariantes dos algoritmos ($N + 1$ condições). Na variante com regeneração **falha a indução**, porque aí pode haver dois testemunhos.
+    - **$k$-indução reforçada:** com a propriedade $\mathsf{inv} \land \lnot\mathsf{E}$, a indução passa logo com $k = 1$ (é a condição de indução de `e_invariante`), porque $\mathsf{inv}$ exclui os estados inacessíveis que faziam a $k$-indução da alínea 2 falhar.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Diálogo com ferramentas LLM
+
+    https://claude.ai/share/f8a96c5e-20a6-4880-987d-73baca1004f6
     """)
     return
 
