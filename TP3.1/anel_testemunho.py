@@ -213,7 +213,7 @@ def _(dominio, nomes, z3):
 
     def regras(N, s, t, regenera=False):
         # constroi a lista de (nome da regra, processo, fórmula) de todas as transições possiveis: cada regra para cada processo
-        #não escolhe nenhuma, é um menu
+        # não escolhe nenhuma, é um menu
         lista = []
         for i in range(N):
             j = (i + 1) % N                       # vizinho seguinte no anel
